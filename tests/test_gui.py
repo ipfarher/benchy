@@ -224,3 +224,13 @@ def test_logo_loads(app):
     assert theme.LOGO_SVG.exists()
     assert not theme.app_icon().isNull()
     assert theme.logo_pixmap(64).width() == 64
+
+
+def test_panel_meter_scale():
+    from benchy.gui.views.analog import scale_label, scale_prefix
+
+    assert scale_prefix(0.4, 0.6, "A") == (1e-3, "mA")
+    assert scale_prefix(4.95, 5.05, "V") == (1.0, "V")
+    assert scale_prefix(0, 2500, "Hz") == (1e3, "kHz")
+    assert scale_prefix(-10, 30, "dBm") == (1.0, "dBm")  # no prefix for dB units
+    assert [scale_label(v) for v in (0, 0.6, 1.2, 3.0, 250.0, 4.97)] == ["0", "0.6", "1.2", "3", "250", "4.97"]

@@ -4,6 +4,10 @@
 
 Monitor and control lab instruments (power supplies, multimeters, signal generators, oscilloscopes, spectrum analyzers...) with SCPI commands, from a single desktop app.
 
+![Benchy running the demo: a spectrum analyzer level as digital readout and trend with statistics, a power supply voltage, a scope peak-to-peak gauge, a mains frequency histogram and a current trend](docs/screenshot.png)
+
+*The built-in demo (`benchy --demo`): five simulated instruments, eight live monitors.*
+
 - **Any SCPI instrument.** Add it, give it a name, and choose how it connects: serial port, **VISA** (USB-TMC, LAN VXI-11/HiSLIP, GPIB), Telnet, TCP socket (LAN) or simulated.
 - **Monitors.** Pick any SCPI query (common ones are offered as presets), a sample rate and a display: digital meter, analog gauge, trend chart, digital + trend, or histogram.
 - **Sample rate limited by the link.** The rate is estimated from the connection settings, or measured with *Measure link*.

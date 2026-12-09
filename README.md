@@ -16,6 +16,7 @@ Monitor and control lab instruments (power supplies, multimeters, signal generat
 - **SCPI console** to send any command by hand.
 - **Server/client mode.** Run the app on the lab PC and use it from your laptop over SSH.
 - **Demo mode** with simulated instruments, so you can try everything without hardware.
+- **Headless commands.** `benchy read` prints values and `benchy log` samples to CSV from a script, no display needed.
 - Runs on Linux, Windows and macOS (Python 3.10+).
 
 ## Install
@@ -66,6 +67,26 @@ Other handy shortcuts:
 - In the trend chart, uncheck **Auto** to set the vertical scale like on an oscilloscope: units per division (the arrows step 1-2-5, or type e.g. `20m`) and the **Offset**, the value at the centre of the screen. **Autoset** fits the visible data. The scale is saved with the monitor.
 - `Ctrl+K` opens the SCPI console, `Ctrl+T` tiles the windows.
 - *File → Save/Open workspace* saves your setup. The last setup is restored automatically at startup.
+
+## Scripting and logging (no GUI)
+
+Two commands work without a display, for scripts, cron jobs and CI:
+
+```bash
+# One reading per query, printed (the link settings go after -t / -p)
+benchy read -t serial -p port=/dev/ttyUSB0 -p baudrate=115200 --unit V "MEAS:VOLT? CH1"
+benchy read -t tcp -p host=192.168.1.50 --json "*IDN?" "MEAS:CURR?"
+
+# Log V and I together at 5 Hz for a minute into a CSV file
+benchy log -t tcp -p host=192.168.1.50 -q "MEAS:VOLT? CH1" -q "MEAS:CURR? CH1" \
+  --rate 5 --duration 60 -o run.csv
+```
+
+- `-p KEY=VALUE` accepts every setting the chosen connection type offers (`benchy` shows them in the GUI's connection form). A wrong name is reported with the list of valid ones.
+- `--count N`, `--duration S`, `--rate HZ` and `--interval S` shape the log; without an output file the CSV goes to stdout, so `benchy log … | …` works.
+- The request rate is capped at what the link can carry (measured or estimated); a warning says so.
+- Values are written with full precision, one flushed row per sample, so an interrupted run keeps everything logged so far.
+- Leave out `-t` to try it against a simulated instrument: `benchy log -q "MEAS:VOLT? CH1" --count 5`.
 
 ## Remote use (server / client)
 

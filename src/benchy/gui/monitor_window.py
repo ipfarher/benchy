@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import time
 from collections import deque
 from datetime import datetime
@@ -22,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from benchy.core.export import write_samples_csv
 from benchy.core.statistics import window_stats
 
 from . import theme
@@ -234,12 +234,7 @@ class MonitorWindow(QWidget):
         path, _ = QFileDialog.getSaveFileName(self, "Export data", default, "CSV files (*.csv)")
         if not path:
             return
-        with open(path, "w", newline="", encoding="utf-8") as fh:
-            writer = csv.writer(fh)
-            writer.writerow(["# monitor", self.cfg.get("name", "")])
-            writer.writerow(["# query", self.cfg.get("query", "")])
-            writer.writerow(["# unit", self.cfg.get("unit", "")])
-            writer.writerow(["timestamp", "epoch_s", "value"])
-            for t, v in zip(list(self._t), list(self._v)):
-                writer.writerow([datetime.fromtimestamp(t).isoformat(timespec="milliseconds"), f"{t:.6f}", repr(v)])
-        QMessageBox.information(self, "Export", f"Saved {len(self._t)} samples to\n{path}")
+        count = write_samples_csv(path, self._t, self._v,
+                                  name=self.cfg.get("name", ""), query=self.cfg.get("query", ""),
+                                  unit=self.cfg.get("unit", ""))
+        QMessageBox.information(self, "Export", f"Saved {count} samples to\n{path}")
